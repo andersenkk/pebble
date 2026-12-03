@@ -1,0 +1,166 @@
+{% extends "base.html" %}
+
+{% block content %}
+  {% set current = request.endpoint or '' %}
+
+  {% set tx_endpoints = [
+    'transactions.upload_sort',
+    'transactions.logged',
+    'transactions.discarded',
+    'transactions.merchant_rules'
+  ] %}
+
+  {% set analytics_endpoints = [
+    'analytics.reports',
+    'analytics.pie_charts',
+    'analytics.trends'
+  ] %}
+
+  {% set account_endpoints = [
+    'account.profile',
+    'account.settings',
+    'account.preferences'
+  ] %}
+
+  <ul class="nav nav-tabs">
+<li class="nav-item">
+      <a class="nav-link {% if current == 'dashboard.index' %}active{% endif %}"
+         {% if current == 'dashboard.index' %}aria-current="page"{% endif %}
+         href="{{ url_for('dashboard.index') }}">
+        Homepage
+      </a>
+    </li>
+
+    <li class="nav-item">
+      <a class="nav-link {% if current == 'dashboard.budget' %}active{% endif %}"
+         {% if current == 'dashboard.budget' %}aria-current="page"{% endif %}
+         href="{{ url_for('dashboard.budget') }}">
+        Budget
+      </a>
+    </li>
+
+    <li class="nav-item dropdown">
+      <a class="nav-link dropdown-toggle {% if current in tx_endpoints %}active{% endif %}"
+         data-bs-toggle="dropdown"
+         href="#"
+         role="button"
+         aria-expanded="false">
+        Transactions
+      </a>
+      <ul class="dropdown-menu">
+        <li>
+          <a class="dropdown-item {% if current == 'transactions.upload_sort' %}active{% endif %}"
+             {% if current == 'transactions.upload_sort' %}aria-current="page"{% endif %}
+             href="#">
+            Upload/Sort
+          </a>
+        </li>
+        <li>
+          <a class="dropdown-item {% if current == 'transactions.logged' %}active{% endif %}"
+             {% if current == 'transactions.logged' %}aria-current="page"{% endif %}
+             href="#">
+            Logged Transactions
+          </a>
+        </li>
+        <li>
+          <a class="dropdown-item {% if current == 'transactions.discarded' %}active{% endif %}"
+             {% if current == 'transactions.discarded' %}aria-current="page"{% endif %}
+             href="#">
+            Discarded Transactions
+          </a>
+        </li>
+        <li>
+          <a class="dropdown-item {% if current == 'transactions.merchant_rules' %}active{% endif %}"
+             {% if current == 'transactions.merchant_rules' %}aria-current="page"{% endif %}
+             href="#">
+            Merchant Rules
+          </a>
+        </li>
+      </ul>
+    </li>
+
+    <li class="nav-item dropdown">
+      <a class="nav-link dropdown-toggle {% if current in analytics_endpoints %}active{% endif %}"
+         data-bs-toggle="dropdown"
+         href="#"
+         role="button"
+         aria-expanded="false">
+        Analytics
+      </a>
+      <ul class="dropdown-menu">
+        <li>
+          <a class="dropdown-item {% if current == 'analytics.reports' %}active{% endif %}"
+             {% if current == 'analytics.reports' %}aria-current="page"{% endif %}
+             href="#">
+            Reports
+          </a>
+        </li>
+        <li>
+          <a class="dropdown-item {% if current == 'analytics.pie_charts' %}active{% endif %}"
+             {% if current == 'analytics.pie_charts' %}aria-current="page"{% endif %}
+             href="#">
+            Pie Charts
+          </a>
+        </li>
+        <li>
+          <a class="dropdown-item {% if current == 'analytics.trends' %}active{% endif %}"
+             {% if current == 'analytics.trends' %}aria-current="page"{% endif %}
+             href="#">
+            Trends
+          </a>
+        </li>
+      </ul>
+    </li>
+
+    <!-- Push the Account dropdown all the way to the right -->
+    <li class="nav-item dropdown ms-auto">
+      <a class="nav-link dropdown-toggle {% if current in account_endpoints %}active{% endif %}"
+         data-bs-toggle="dropdown"
+         href="#"
+         role="button"
+         aria-expanded="false">
+        Account
+      </a>
+      <!-- dropdown-menu-end keeps the menu from going off the right edge of the screen -->
+      <ul class="dropdown-menu dropdown-menu-end">
+        <li>
+          <a class="dropdown-item {% if current == 'account.profile' %}active{% endif %}"
+             {% if current == 'account.profile' %}aria-current="page"{% endif %}
+             href="#">
+            Profile
+          </a>
+        </li>
+        <li>
+          <a class="dropdown-item {% if current == 'account.settings' %}active{% endif %}"
+             {% if current == 'account.settings' %}aria-current="page"{% endif %}
+             href="#">
+            Settings
+          </a>
+        </li>
+        <li>
+          <a class="dropdown-item {% if current == 'account.preferences' %}active{% endif %}"
+             {% if current == 'account.preferences' %}aria-current="page"{% endif %}
+             href="#">
+            Preferences
+          </a>
+        </li>
+        <li><hr class="dropdown-divider"></li>
+        <li>
+          <!-- Using a form here so it works with your POST logout route -->
+          <form action="{{ url_for('auth.logout') }}" method="POST" class="m-0">
+            <button type="submit" class="dropdown-item text-danger">Logout</button>
+          </form>
+        </li>
+      </ul>
+    </li>
+  </ul>
+
+  <main>
+    {% block dashboard_content %}{% endblock %}
+  </main>
+{% endblock %}
+
+{% block extra_js %}
+  <script src="{{ url_for('static', filename='js/auth.js') }}"></script>
+  {% block dashboard_extra_js %}{% endblock %}
+{% endblock %}

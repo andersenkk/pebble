@@ -1,0 +1,64 @@
+{% extends "dashboard/dashboard_base.html" %}
+
+{% block title %}Dashboard — Pebble{% endblock %}
+
+{% block extra_css %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard/budget.css') }}">
+{% endblock %}
+
+{% block dashboard_content %}
+<section class="budget-bucket">
+    <div class="bucket-header">
+      <div class="bucket-title-col">
+        <h2 class="bucket-title">Income</h2>
+        <button type="button" class="action-link">
+          <span>See more</span>
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+            <path d="M9.53 2.86a.67.67 0 0 1 .94 0l4.67 4.67a.67.67 0 0 1 0 .94l-4.67 4.67a.67.67 0 0 1-.94-.94l3.53-3.53H1.33a.67.67 0 0 1 0-1.34h11.73L9.53 3.8a.67.67 0 0 1 0-.94Z"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="bucket-metric-col">
+        <span class="metric-amount">$0.00</span>
+        <span class="metric-label">Planned</span>
+      </div>
+
+      <div class="bucket-metric-col">
+        <span class="metric-amount">$0.00</span>
+        <button type="button" class="metric-toggle">
+          <span>Remaining</span>
+          <svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+            <path fill-rule="evenodd" clip-rule="evenodd" d="M8 10.39 1.8 4.2a.67.67 0 0 0-.94.94l6.67 6.67a.67.67 0 0 0 .94 0l6.67-6.67a.67.67 0 0 0-.94-.94L8 10.39Z"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="bucket-card">
+      <div class="budget-row">
+        <div class="row-name">Income 1</div>
+        <div class="row-planned">
+          <input type="text" class="planned-input" value="$0.00" aria-label="Income 1 planned amount" />
+        </div>
+        <div class="row-remaining">$0.00</div>
+      </div>
+
+      <div class="budget-row">
+        <div class="row-name">Income 2</div>
+        <div class="row-planned">
+          <input type="text" class="planned-input" value="$0.00" aria-label="Income 2 planned amount" />
+        </div>
+        <div class="row-remaining">$0.00</div>
+      </div>
+
+      <div class="bucket-footer">
+        <button type="button" class="action-link">Add Income</button>
+      </div>
+    </div>
+  </section>
+{% endblock %}
+
+{% block dashboard_extra_js %}
+  <script src="{{ url_for('static', filename='js/dashboard_landing.js') }}"></script>
+{% endblock %}

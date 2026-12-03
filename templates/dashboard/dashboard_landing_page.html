@@ -1,0 +1,50 @@
+{% extends "dashboard/dashboard_base.html" %}
+
+{% block title %}Dashboard — Pebble{% endblock %}
+
+{% block extra_css %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard_landing.css') }}">
+{% endblock %}
+
+{% block dashboard_content %}
+  <div class="container py-4">
+    <div class="mb-4">
+      <h1 class="h3 mb-1">Welcome {{ user }}</h1>
+      <p class="text-muted mb-0">Here is a quick snapshot of where things stand.</p>
+    </div>
+
+    <!-- Placeholder summary area for your first dashboard widgets -->
+    <div class="row g-3">
+      <div class="col-12 col-md-4">
+        <div class="card h-100">
+          <div class="card-body">
+            <h2 class="h6 text-muted">Remaining Budget</h2>
+            <p class="h4 mb-0">--</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-12 col-md-4">
+        <div class="card h-100">
+          <div class="card-body">
+            <h2 class="h6 text-muted">Unsorted Transactions</h2>
+            <p class="h4 mb-0">--</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-12 col-md-4">
+        <div class="card h-100">
+          <div class="card-body">
+            <h2 class="h6 text-muted">Recent Spending</h2>
+            <p class="h4 mb-0">--</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}
+
+{% block dashboard_extra_js %}
+  <script src="{{ url_for('static', filename='js/dashboard_landing.js') }}"></script>
+{% endblock %}
