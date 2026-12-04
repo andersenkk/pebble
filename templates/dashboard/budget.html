@@ -7,58 +7,505 @@
 {% endblock %}
 
 {% block dashboard_content %}
-<section class="budget-bucket">
-    <div class="bucket-header">
-      <div class="bucket-title-col">
-        <h2 class="bucket-title">Income</h2>
-        <button type="button" class="action-link">
-          <span>See more</span>
-          <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
-            <path d="M9.53 2.86a.67.67 0 0 1 .94 0l4.67 4.67a.67.67 0 0 1 0 .94l-4.67 4.67a.67.67 0 0 1-.94-.94l3.53-3.53H1.33a.67.67 0 0 1 0-1.34h11.73L9.53 3.8a.67.67 0 0 1 0-.94Z"/>
-          </svg>
+{% set income_items = income_category.get('items') if (income_category and income_category.get('items')) else [
+  {'id': 'inc-1', 'name': 'Salary', 'budgeted': 0.00, 'actuals': 0.00},
+  {'id': 'inc-2', 'name': 'Rental Income', 'budgeted': 0.00, 'actuals': 0.00}
+] %}
+
+{% set extra_income_list = extra_income_categories if (extra_income_categories is defined and extra_income_categories) else [] %}
+
+{% set categories_to_render = expense_categories if (expense_categories is defined and expense_categories) else [
+  {
+    'id': 'cat-housing',
+    'name': 'Example Expense',
+    'total_budget': 0.00,
+    'total_actuals': 0.00,
+    'total_variance': 0.00,
+    'items': [
+      {'id': 'sub-1', 'name': 'Example Item #1', 'budgeted': 0.00, 'actuals': 0.00},
+      {'id': 'sub-2', 'name': 'Electricity', 'budgeted': 0.00, 'actuals': 0.00},
+      {'id': 'sub-3', 'name': 'Water', 'budgeted': 0.00, 'actuals': 0.00}
+    ]
+  }
+] %}
+
+<div
+  class="budget-layout"
+  data-month="{{ active_month | default('2026-12') }}"
+  data-prev-month="{{ prev_month | default('2026-11') }}"
+  data-next-month="{{ next_month | default('2027-01') }}"
+>
+
+  <!-- =========================================================
+       MAIN BUDGET WORKSPACE (4-COLUMN BUBBLES)
+       ========================================================= -->
+  <div class="budget-workspace">
+
+    <!-- Month Selector (Left) + Add Category Button (Right) on Same Row -->
+    <header class="budget-toolbar">
+      <div class="month-switcher" id="month-switcher">
+        <button type="button" class="month-nav-btn" data-action="prev-month" aria-label="Previous month">
+          &#8249;
+        </button>
+
+        <div class="month-picker-wrap">
+          <button
+            type="button"
+            class="active-month-btn"
+            data-action="toggle-month-picker"
+            aria-expanded="false"
+            aria-haspopup="dialog"
+          >
+            <span class="active-month-title" id="active-month-label">
+              {{ active_month_label | default('December 2026') }}
+            </span>
+            <span class="month-chevron" aria-hidden="true">&#9662;</span>
+          </button>
+
+          <div class="month-picker-popover" id="month-picker-popover" hidden>
+            <div class="month-picker-year-row">
+              <button type="button" class="month-nav-btn" data-action="picker-prev-year" aria-label="Previous year">
+                &#8249;
+              </button>
+              <span class="month-picker-year-label" id="picker-year-label">2026</span>
+              <button type="button" class="month-nav-btn" data-action="picker-next-year" aria-label="Next year">
+                &#8250;
+              </button>
+            </div>
+
+            <div class="month-picker-grid" id="month-picker-grid">
+              <button type="button" class="month-grid-btn" data-month-num="01">Jan</button>
+              <button type="button" class="month-grid-btn" data-month-num="02">Feb</button>
+              <button type="button" class="month-grid-btn" data-month-num="03">Mar</button>
+              <button type="button" class="month-grid-btn" data-month-num="04">Apr</button>
+              <button type="button" class="month-grid-btn" data-month-num="05">May</button>
+              <button type="button" class="month-grid-btn" data-month-num="06">Jun</button>
+              <button type="button" class="month-grid-btn" data-month-num="07">Jul</button>
+              <button type="button" class="month-grid-btn" data-month-num="08">Aug</button>
+              <button type="button" class="month-grid-btn" data-month-num="09">Sep</button>
+              <button type="button" class="month-grid-btn" data-month-num="10">Oct</button>
+              <button type="button" class="month-grid-btn" data-month-num="11">Nov</button>
+              <button type="button" class="month-grid-btn" data-month-num="12">Dec</button>
+            </div>
+
+            <div class="month-picker-footer">
+              <button type="button" class="action-link" data-action="jump-current-month">
+                Jump to Current Month
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <button type="button" class="month-nav-btn" data-action="next-month" aria-label="Next month">
+          &#8250;
         </button>
       </div>
 
-      <div class="bucket-metric-col">
-        <span class="metric-amount">$0.00</span>
-        <span class="metric-label">Planned</span>
+      <button
+        type="button"
+        class="toolbar-add-category-btn"
+        data-action="open-add-category"
+      >
+        + Add Category
+      </button>
+    </header>
+
+    <!-- =========================================================
+         INCOME BUBBLE
+         ========================================================= -->
+    <section
+      id="income-bucket"
+      class="budget-bucket budget-bucket--income"
+      data-category-id="{{ income_category.id if income_category else 'income-default' }}"
+      data-category-kind="income"
+    >
+      <!-- Bubble Header (4-Column Grid) -->
+      <div class="bucket-header">
+        <div class="bucket-col bucket-col--name">
+          <div class="bucket-title-wrap">
+            <h2
+              class="bucket-title bucket-title--income"
+              contenteditable="true"
+              spellcheck="false"
+              data-field="category-name"
+              aria-label="Income category name"
+            >{{ income_category.name if income_category else 'Income' }}</h2>
+          </div>
+          <button type="button" class="action-link" data-action="toggle-collapse">
+            <span>Collapse</span>
+          </button>
+        </div>
+
+        <div class="bucket-col bucket-col--metric">
+          <span class="metric-amount" data-total="budget">
+            ${{ "%.2f"|format(income_category.total_budget) if income_category else "0.00" }}
+          </span>
+          <span class="metric-label">Budget</span>
+        </div>
+
+        <div class="bucket-col bucket-col--metric">
+          <span class="metric-amount" data-total="actuals">
+            ${{ "%.2f"|format(income_category.total_actuals) if income_category else "0.00" }}
+          </span>
+          <span class="metric-label">Actuals</span>
+        </div>
+
+        <div class="bucket-col bucket-col--metric">
+          <span class="metric-amount" data-total="variance">
+            ${{ "%.2f"|format(income_category.total_variance) if income_category else "0.00" }}
+          </span>
+          <span class="metric-label">Remaining</span>
+        </div>
       </div>
 
-      <div class="bucket-metric-col">
-        <span class="metric-amount">$0.00</span>
-        <button type="button" class="metric-toggle">
-          <span>Remaining</span>
-          <svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
-            <path fill-rule="evenodd" clip-rule="evenodd" d="M8 10.39 1.8 4.2a.67.67 0 0 0-.94.94l6.67 6.67a.67.67 0 0 0 .94 0l6.67-6.67a.67.67 0 0 0-.94-.94L8 10.39Z"/>
-          </svg>
-        </button>
+      <!-- White Inner Card -->
+      <div class="bucket-card">
+        <div class="bucket-rows" data-items-list>
+          {% for item in income_items %}
+          {% set variance = item.budgeted - item.actuals %}
+          <div class="budget-row" data-item-id="{{ item.id }}">
+            <div class="bucket-col bucket-col--name">
+              <input
+                type="text"
+                class="row-name-input"
+                value="{{ item.name }}"
+                data-field="item-name"
+                aria-label="Income source name"
+              />
+            </div>
+
+            <div class="bucket-col bucket-col--metric">
+              <input
+                type="text"
+                inputmode="decimal"
+                class="budget-input"
+                value="${{ '%.2f'|format(item.budgeted) }}"
+                data-field="budgeted-amount"
+                aria-label="{{ item.name }} budgeted amount"
+              />
+            </div>
+
+            <div class="bucket-col bucket-col--metric">
+              <span class="readonly-amount" data-field="actuals-amount">
+                ${{ "%.2f"|format(item.actuals) }}
+              </span>
+            </div>
+
+            <div class="bucket-col bucket-col--metric row-variance-wrap">
+              <span
+                class="readonly-amount variance-value {% if variance < 0 %}is-negative{% elif variance > 0 %}is-positive{% endif %}"
+                data-field="variance-amount"
+              >
+                ${{ "%.2f"|format(variance) }}
+              </span>
+              <button
+                type="button"
+                class="row-delete-btn"
+                data-action="delete-item"
+                title="Delete income source"
+                aria-label="Delete {{ item.name }}"
+              >&times;</button>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+
+        <div class="bucket-footer">
+          <button type="button" class="action-link" data-action="add-item">+ Add Income</button>
+        </div>
       </div>
+    </section>
+
+    <!-- =========================================================
+         ADDITIONAL INCOME BUBBLES (Dynamic per user)
+         ========================================================= -->
+    <div class="income-categories-list" id="income-categories-list">
+      {% for inc_cat in extra_income_list %}
+      <section
+        id="category-{{ inc_cat.id }}"
+        class="budget-bucket budget-bucket--income"
+        data-category-id="{{ inc_cat.id }}"
+        data-category-kind="income"
+      >
+        <div class="bucket-header">
+          <div class="bucket-col bucket-col--name">
+            <div class="bucket-title-wrap">
+              <h2
+                class="bucket-title bucket-title--income"
+                contenteditable="true"
+                spellcheck="false"
+                data-field="category-name"
+                aria-label="Income category name"
+              >{{ inc_cat.name }}</h2>
+              <button
+                type="button"
+                class="category-delete-btn"
+                data-action="delete-category"
+                title="Delete category"
+                aria-label="Delete {{ inc_cat.name }} category"
+              >
+                Delete
+              </button>
+            </div>
+            <button type="button" class="action-link" data-action="toggle-collapse">
+              <span>Collapse</span>
+            </button>
+          </div>
+
+          <div class="bucket-col bucket-col--metric">
+            <span class="metric-amount" data-total="budget">
+              ${{ "%.2f"|format(inc_cat.total_budget) }}
+            </span>
+            <span class="metric-label">Budget</span>
+          </div>
+
+          <div class="bucket-col bucket-col--metric">
+            <span class="metric-amount" data-total="actuals">
+              ${{ "%.2f"|format(inc_cat.total_actuals) }}
+            </span>
+            <span class="metric-label">Actuals</span>
+          </div>
+
+          <div class="bucket-col bucket-col--metric">
+            <span class="metric-amount" data-total="variance">
+              ${{ "%.2f"|format(inc_cat.total_variance) }}
+            </span>
+            <span class="metric-label">Remaining</span>
+          </div>
+        </div>
+
+        <div class="bucket-card">
+          <div class="bucket-rows" data-items-list>
+            {% for item in inc_cat.get('items', []) %}
+            {% set variance = item.budgeted - item.actuals %}
+            <div class="budget-row" data-item-id="{{ item.id }}">
+              <div class="bucket-col bucket-col--name">
+                <input
+                  type="text"
+                  class="row-name-input"
+                  value="{{ item.name }}"
+                  data-field="item-name"
+                  aria-label="Income source name"
+                />
+              </div>
+
+              <div class="bucket-col bucket-col--metric">
+                <input
+                  type="text"
+                  inputmode="decimal"
+                  class="budget-input"
+                  value="${{ '%.2f'|format(item.budgeted) }}"
+                  data-field="budgeted-amount"
+                  aria-label="{{ item.name }} budgeted amount"
+                />
+              </div>
+
+              <div class="bucket-col bucket-col--metric">
+                <span class="readonly-amount" data-field="actuals-amount">
+                  ${{ "%.2f"|format(item.actuals) }}
+                </span>
+              </div>
+
+              <div class="bucket-col bucket-col--metric row-variance-wrap">
+                <span
+                  class="readonly-amount variance-value {% if variance < 0 %}is-negative{% elif variance > 0 %}is-positive{% endif %}"
+                  data-field="variance-amount"
+                >
+                  ${{ "%.2f"|format(variance) }}
+                </span>
+                <button
+                  type="button"
+                  class="row-delete-btn"
+                  data-action="delete-item"
+                  title="Delete income source"
+                  aria-label="Delete {{ item.name }}"
+                >&times;</button>
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+
+          <div class="bucket-footer">
+            <button type="button" class="action-link" data-action="add-item">+ Add Income</button>
+          </div>
+        </div>
+      </section>
+      {% endfor %}
     </div>
 
-    <div class="bucket-card">
-      <div class="budget-row">
-        <div class="row-name">Income 1</div>
-        <div class="row-planned">
-          <input type="text" class="planned-input" value="$0.00" aria-label="Income 1 planned amount" />
-        </div>
-        <div class="row-remaining">$0.00</div>
-      </div>
+    <!-- =========================================================
+         EXPENSE CATEGORY BUBBLES (Dynamic per user)
+         ========================================================= -->
+    <div class="expense-categories-list" id="expense-categories-list">
+      {% for category in categories_to_render %}
+      <section
+        id="category-{{ category.id }}"
+        class="budget-bucket budget-bucket--expense"
+        data-category-id="{{ category.id }}"
+        data-category-kind="expense"
+      >
+        <!-- Bubble Header (4-Column Grid) -->
+        <div class="bucket-header">
+          <div class="bucket-col bucket-col--name">
+            <div class="bucket-title-wrap">
+              <h2
+                class="bucket-title bucket-title--expense"
+                contenteditable="true"
+                spellcheck="false"
+                data-field="category-name"
+                aria-label="Category name"
+              >{{ category.name }}</h2>
+              <button
+                type="button"
+                class="category-delete-btn"
+                data-action="delete-category"
+                title="Delete category"
+                aria-label="Delete {{ category.name }} category"
+              >
+                Delete
+              </button>
+            </div>
+            <button type="button" class="action-link" data-action="toggle-collapse">
+              <span>Collapse</span>
+            </button>
+          </div>
 
-      <div class="budget-row">
-        <div class="row-name">Income 2</div>
-        <div class="row-planned">
-          <input type="text" class="planned-input" value="$0.00" aria-label="Income 2 planned amount" />
-        </div>
-        <div class="row-remaining">$0.00</div>
-      </div>
+          <div class="bucket-col bucket-col--metric">
+            <span class="metric-amount" data-total="budget">
+              ${{ "%.2f"|format(category.total_budget) }}
+            </span>
+            <span class="metric-label">Budget</span>
+          </div>
 
-      <div class="bucket-footer">
-        <button type="button" class="action-link">Add Income</button>
-      </div>
+          <div class="bucket-col bucket-col--metric">
+            <span class="metric-amount" data-total="actuals">
+              ${{ "%.2f"|format(category.total_actuals) }}
+            </span>
+            <span class="metric-label">Actuals</span>
+          </div>
+
+          <div class="bucket-col bucket-col--metric">
+            <span class="metric-amount" data-total="variance">
+              ${{ "%.2f"|format(category.total_variance) }}
+            </span>
+            <span class="metric-label">Remaining</span>
+          </div>
+        </div>
+
+        <!-- White Inner Card -->
+        <div class="bucket-card">
+          <div class="bucket-rows" data-items-list>
+            {% for item in category.get('items', []) %}
+            {% set variance = item.budgeted - item.actuals %}
+            <div class="budget-row" data-item-id="{{ item.id }}">
+              <div class="bucket-col bucket-col--name">
+                <input
+                  type="text"
+                  class="row-name-input"
+                  value="{{ item.name }}"
+                  data-field="item-name"
+                  aria-label="Subcategory name"
+                />
+              </div>
+
+              <div class="bucket-col bucket-col--metric">
+                <input
+                  type="text"
+                  inputmode="decimal"
+                  class="budget-input"
+                  value="${{ '%.2f'|format(item.budgeted) }}"
+                  data-field="budgeted-amount"
+                  aria-label="{{ item.name }} budgeted amount"
+                />
+              </div>
+
+              <div class="bucket-col bucket-col--metric">
+                <span class="readonly-amount" data-field="actuals-amount">
+                  ${{ "%.2f"|format(item.actuals) }}
+                </span>
+              </div>
+
+              <div class="bucket-col bucket-col--metric row-variance-wrap">
+                <span
+                  class="readonly-amount variance-value {% if variance < 0 %}is-negative{% elif variance > 0 %}is-positive{% endif %}"
+                  data-field="variance-amount"
+                >
+                  ${{ "%.2f"|format(variance) }}
+                </span>
+                <button
+                  type="button"
+                  class="row-delete-btn"
+                  data-action="delete-item"
+                  title="Delete subcategory"
+                  aria-label="Delete {{ item.name }}"
+                >&times;</button>
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+
+          <div class="bucket-footer">
+            <button type="button" class="action-link" data-action="add-item">+ Add Item</button>
+          </div>
+        </div>
+      </section>
+      {% endfor %}
     </div>
-  </section>
+
+  </div>
+</div>
+
+<!-- =========================================================
+     ADD CATEGORY MODAL
+     ========================================================= -->
+<dialog class="confirm-dialog" id="add-category-modal">
+  <form method="dialog" class="confirm-dialog__content" id="add-category-form">
+    <h3 class="confirm-dialog__title">Add Budget Category</h3>
+    <p class="confirm-dialog__message">
+      Create a new category bubble for the selected month’s budget. Once created you can add items.
+    </p>
+
+    <label for="new-category-name-input" class="modal-field-label">Category Name</label>
+    <input
+      type="text"
+      id="new-category-name-input"
+      name="category_name"
+      class="modal-text-input"
+      placeholder="e.g., Food, Transportation, Subscriptions"
+      required
+      maxlength="80"
+    />
+
+    <label for="new-category-kind-select" class="modal-field-label">Category Type</label>
+    <select id="new-category-kind-select" name="kind" class="modal-text-input">
+      <option value="expense" selected>Expense</option>
+      <option value="income">Income</option>
+    </select>
+
+    <div class="confirm-dialog__actions">
+      <button type="button" class="btn-secondary" data-action="cancel-add-category">Cancel</button>
+      <button type="submit" class="btn-primary">Create Category</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- =========================================================
+     DELETE CATEGORY / SUBCATEGORY CONFIRMATION MODAL
+     ========================================================= -->
+<dialog class="confirm-dialog" id="delete-warning-modal">
+  <div class="confirm-dialog__content">
+    <h3 class="confirm-dialog__title" id="delete-modal-title">Delete Category?</h3>
+    <p class="confirm-dialog__message" id="delete-modal-message">
+      Deleting this category will force all transactions assigned to this category/subcategory to become <strong>Uncategorized</strong>. Are you sure you want to do that?
+    </p>
+    <div class="confirm-dialog__actions">
+      <button type="button" class="btn-secondary" data-action="cancel-delete">Cancel</button>
+      <button type="button" class="btn-danger" data-action="confirm-delete">Yes, Delete</button>
+    </div>
+  </div>
+</dialog>
 {% endblock %}
 
 {% block dashboard_extra_js %}
-  <script src="{{ url_for('static', filename='js/dashboard_landing.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/dashboard/budget.js') }}"></script>
 {% endblock %}

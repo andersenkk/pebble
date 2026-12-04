@@ -1,5 +1,6 @@
-from flask import Blueprint, render_template, redirect, url_for, session, flash
+from flask import Blueprint, render_template, redirect, url_for, session, flash, request
 from services import get_db_connection
+from domain_services.budget_service import load_budget_view_data
 
 # Create a new blueprint named "dashboard"
 dashboard_bp = Blueprint("dashboard", __name__)
@@ -27,4 +28,11 @@ def index():
 
 @dashboard_bp.route("/budget")
 def budget():
+    user_id = session.get("user_id")
+    selected_month = request.args.get("month") or "2026-12"
+
+    if user_id:
+        context = load_budget_view_data(user_id, selected_month)
+        return render_template("dashboard/budget.html", **context)
+
     return render_template("dashboard/budget.html")

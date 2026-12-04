@@ -4,6 +4,7 @@ from models import db
 from routes.transactions import transactions_bp
 from routes.auth import auth_bp
 from routes.dashboard import dashboard_bp
+from routes.budget import budget_bp
 
 def create_app(config_class=Config):
     # 1. Initialize the Flask app
@@ -17,6 +18,7 @@ def create_app(config_class=Config):
     app.register_blueprint(transactions_bp)
     app.register_blueprint(auth_bp)
     app.register_blueprint(dashboard_bp)
+    app.register_blueprint(budget_bp)
 
     # 4. Create database tables if they don't exist yet
     with app.app_context():
